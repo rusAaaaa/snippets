@@ -9,24 +9,30 @@ type Snippet = {
   tags?: string[];
 };
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
 export default function Home() {
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState("");
   const [tags, setTags] = useState("");
 
-  useEffect(() => {
-    fetchSnippets();
-  }, []);
-
   const fetchSnippets = async () => {
-    const res = await fetch("http://localhost:3001/snippets");
+    const res = await fetch(`${API_BASE_URL}/snippets`);
     const data = await res.json();
     setSnippets(data);
   };
 
+  useEffect(() => {
+    void fetch(`${API_BASE_URL}/snippets`)
+      .then((res) => res.json())
+      .then((data: Snippet[]) => {
+        setSnippets(data);
+      });
+  }, []);
+
   const createSnippet = async () => {
-    const res = await fetch("http://localhost:3000", {
+    const res = await fetch(`${API_BASE_URL}/snippets`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -47,7 +53,7 @@ export default function Home() {
   };
 
   const deleteSnippet = async (id: string) => {
-    await fetch(`http://localhost:3000/${id}`, {
+    await fetch(`${API_BASE_URL}/snippets/${id}`, {
       method: "DELETE",
     });
 
